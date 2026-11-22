@@ -1,0 +1,107 @@
+
+Image: multiple_shoes.jpeg
+Barcode 1
+Format: QR_CODE
+Type: Text Information
+Information: SKU: DH6927-161 | Brand: Jordan | Model: Air Jordan 4 Retro | Colorway: White Cement | Size: 10
+Barcode 2
+Format: QR_CODE
+Type: Text Information
+Information: SKU: DD1391-100 | Brand: Nike | Model: Dunk Low | Colorway: White Black | Size: 9.5
+Barcode 3
+Format: QR_CODE
+Type: Text Information
+Information: SKU: BB550WT1 | Brand: New Balance | Model: 550 | Colorway: White Green | Size: 10
+Barcode 4
+Format: QR_CODE
+Type: Text Information
+Information: SKU: CP9654 | Brand: Adidas | Model: Yeezy Boost 350 V2 | Colorway: Zebra | Size: 11
+Total Codes: 4
+----------------------
+
+Image: shoe1.jpeg
+Barcode 1
+Format: QR_CODE
+Type: Text Information
+Information: SKU: DH6927-161 | Brand: Jordan | Model: Air Jordan 4 Retro | Colorway: White Cement | Size: 10
+Total Codes: 1
+----------------------
+
+Image: shoe2.jpeg
+Barcode 1
+Format: QR_CODE
+Type: Text Information
+Information: SKU: DD1391-100 | Brand: Nike | Model: Dunk Low | Colorway: White Black | Size: 9.5
+Total Codes: 1
+----------------------
+
+Image: shoe3.jpeg
+Barcode 1
+Format: QR_CODE
+Type: Text Information
+Information: SKU: CP9654 | Brand: Adidas | Model: Yeezy Boost 350 V2 | Colorway: Zebra | Size: 11
+Total Codes: 1
+----------------------
+
+Image: shoe4.jpeg
+Barcode 1
+Format: QR_CODE
+Type: Text Information
+Information: SKU: BB550WT1 | Brand: New Balance | Model: 550 | Colorway: White Green | Size: 10
+Total Codes: 1
+----------------------
+
+Image: shoe5.jpeg
+Barcode 1
+Format: QR_CODE
+Type: Text Information
+Information: SKU: 374915-01 | Brand: Puma | Model: Suede Classic | Colorway: Black White | Size: 9
+Total Codes: 1
+----------------------
+
+Image: WhatsApp Image 2026-11-22 at 1.05.57 PM (1).jpeg
+No QR codes or Data Matrix codes detected.
+Total Codes: 0
+----------------------
+
+Image: WhatsApp Image 2026-11-22 at 1.05.57 PM (2).jpeg
+No QR codes or Data Matrix codes detected.
+Total Codes: 0
+----------------------
+
+Image: WhatsApp Image 2026-11-22 at 1.05.57 PM.jpeg
+No QR codes or Data Matrix codes detected.
+Total Codes: 0
+----------------------
+
+Image: WhatsApp Image 2026-11-22 at 12.27.02 PM (3).jpeg
+Barcode 1
+Format: QR_CODE
+Type: Text Information
+Information: HTTPS://QR.NIKE.COM/01456E9T8HXJZ
+Total Codes: 1
+----------------------
+
+Image: WhatsApp Image 2026-11-22 at 12.27.02 PM.jpeg
+Barcode 1
+Format: QR_CODE
+Type: Text Information
+Information: HTTPS://QR.NIKE.COM/018RHEYJ7827K
+Total Codes: 1
+----------------------
+
+Image: WhatsApp Image 2026-11-22 at 12.55.33 PM (1).jpeg
+Barcode 1
+Format: QR_CODE
+Type: Website URL
+Website: https://q.did.as/LCDP5DL5Z9x46MP
+Total Codes: 1
+----------------------
+
+Image: WhatsApp Image 2026-11-22 at 12.55.33 PM (2).jpeg
+Barcode 1
+Format: UPC_A
+Type: Text Information
+Information: 885447492577
+Total Codes: 1
+----------------------
