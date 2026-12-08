@@ -12,18 +12,36 @@ import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 
+/**
+ * Handles OAuth2 authentication with the StockX API.
+ * Manages the authorization flow, including starting a local callback server,
+ * exchanging authorization codes for access tokens, and providing access to tokens.
+ */
 public class StockXAuthentication {
 
-    // Class-level variables
+    /** The authorization code received from StockX OAuth callback */
     private static String authorizationCode;
 
+    /** The access token for authenticated API requests (volatile for thread safety) */
     private static volatile String accessToken;
+    /** The refresh token for obtaining new access tokens */
     private static String refreshToken;
 
+    /** The HTTP response status from the token exchange request */
     private static int tokenResponseStatus;
+    /** Flag indicating if the token exchange was successful */
     private static boolean tokenRequestSuccessful;
+    /** The raw response body from the token exchange request */
     private static String tokenResponseBody;
 
+    /**
+     * Main entry point that starts the OAuth2 authentication flow.
+     * Retrieves environment variables, starts a local HTTP server on port 8080
+     * to handle the OAuth callback, and waits for the authorization code.
+     *
+     * @param args command line arguments (not used)
+     * @throws Exception if server creation or startup fails
+     */
     public static void main(String[] args) throws Exception {
 
         // Retrieve environment variables
@@ -108,7 +126,13 @@ public class StockXAuthentication {
         boolean serverRunning = server != null;
     }
 
-    // Exchange authorization code for access token
+    /**
+     * Exchanges the authorization code for an access token and refresh token.
+     * Makes a POST request to the StockX OAuth token endpoint with the
+     * authorization code, client credentials, and redirect URI.
+     *
+     * @throws Exception if the HTTP request fails or response parsing fails
+     */
     public static void exchangeAuthorizationCode() throws Exception {
 
         String clientId = System.getenv("STOCKX_CLIENT_ID");
@@ -163,7 +187,11 @@ public class StockXAuthentication {
         }
 
     }
-    // Getter for access token
+    /**
+     * Returns the current access token for authenticated API requests.
+     *
+     * @return the access token, or null if authentication has not completed
+     */
     public static String getAccessToken() {
         return accessToken;
     }
