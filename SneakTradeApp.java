@@ -8,8 +8,21 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 
+/**
+ * Main application class for the SneakTrade sneaker trading platform.
+ * Provides a console-based interface for user registration, sneaker collection management,
+ * barcode scanning, StockX integration, and trade requests between users.
+ */
 public class SneakTradeApp {
 
+    /**
+     * Main entry point for the SneakTrade application.
+     * Handles authentication, user registration/login, sneaker collection management,
+ * trade requests, and data persistence.
+     *
+     * @param args command line arguments (not used)
+     * @throws Exception if authentication, file I/O, or API operations fail
+     */
     public static void main(String[] args) throws Exception {
 
         // Step 1: Authenticate with StockX
@@ -344,7 +357,17 @@ public class SneakTradeApp {
         userInput.close();
     }
 
-    // Create a new trade request
+    /**
+     * Creates a new trade request between the current user and another user.
+     * Allows selection of a user to trade with, a sneaker to offer, and a sneaker to request.
+     *
+     * @param currentUser the user initiating the trade
+     * @param users the list of all registered users
+     * @param trades the list of all trade requests
+     * @param tradesFile the file to save trade data to
+     * @param userInput the scanner for user input
+     * @throws Exception if trade creation or file operations fail
+     */
     public static void createTradeRequest(
             User currentUser,
             List<User> users,
@@ -470,7 +493,18 @@ public class SneakTradeApp {
         }
     }
 
-    // View and respond to trade requests
+    /**
+     * Displays trade requests involving the current user and allows accepting or declining.
+     * Shows all trades and allows response to pending incoming requests.
+     *
+     * @param currentUser the user viewing trade requests
+     * @param trades the list of all trade requests
+     * @param users the list of all registered users
+     * @param storageFile the file to save user data to
+     * @param tradesFile the file to save trade data to
+     * @param userInput the scanner for user input
+     * @throws Exception if trade operations or file operations fail
+     */
     public static void viewTradeRequests(
             User currentUser,
             List<Trade> trades,
@@ -585,7 +619,13 @@ public class SneakTradeApp {
         }
     }
 
-    // Find a user by username
+    /**
+     * Finds a user by their username (case-insensitive).
+     *
+     * @param users the list of users to search
+     * @param username the username to search for
+     * @return the matching user, or null if not found
+     */
     public static User findUser(List<User> users, String username) {
 
         for (User user : users) {
@@ -599,7 +639,13 @@ public class SneakTradeApp {
     }
 
 
-// Save users, account information, and sneaker collections to JSON
+    /**
+     * Saves all users, their account information, and sneaker collections to a JSON file.
+     *
+     * @param users the list of users to save
+     * @param file the file to save data to
+     * @throws Exception if file I/O or JSON serialization fails
+     */
     public static void saveUsers(List<User> users, File file) throws Exception {
 
         ObjectMapper mapper = new ObjectMapper();
@@ -645,7 +691,14 @@ public class SneakTradeApp {
         mapper.writerWithDefaultPrettyPrinter().writeValue(file, root);
     }
 
-    // Load users, account information, and sneaker collections from JSON
+    /**
+     * Loads users, their account information, and sneaker collections from a JSON file.
+     * Returns an empty list if the file does not exist.
+     *
+     * @param file the file to load data from
+     * @return the list of loaded users
+     * @throws Exception if file I/O or JSON deserialization fails
+     */
     public static List<User> loadUsers(File file) throws Exception {
 
         List<User> users = new ArrayList<>();
@@ -723,7 +776,15 @@ public class SneakTradeApp {
         return users;
     }
 
-    // Load previously saved trade requests from JSON
+    /**
+     * Loads trade requests from a JSON file and reconstructs them with current user references.
+     * Returns an empty list if the file does not exist.
+     *
+     * @param file the file to load trade data from
+     * @param users the list of current users to reference
+     * @return the list of loaded trades
+     * @throws Exception if file I/O or JSON deserialization fails
+     */
     public static List<Trade> loadTrades(File file, List<User> users) throws Exception {
 
         List<Trade> trades = new ArrayList<>();
@@ -797,7 +858,14 @@ public class SneakTradeApp {
     }
 
 
-    // Find a sneaker using its saved JSON information
+    /**
+     * Finds a sneaker in a collection matching the JSON node data.
+     * Compares brand, model, size, colorway, and condition.
+     *
+     * @param collection the collection to search
+     * @param sneakerNode the JSON node containing sneaker data
+     * @return the matching sneaker, or null if not found
+     */
     private static Sneaker findSneaker(
             SneakerCollection collection,
             JsonNode sneakerNode) {
@@ -828,7 +896,13 @@ public class SneakTradeApp {
 
         return null;
     }
-    // Save trade requests to JSON
+    /**
+     * Saves all trade requests to a JSON file.
+     *
+     * @param trades the list of trades to save
+     * @param file the file to save data to
+     * @throws Exception if file I/O or JSON serialization fails
+     */
     public static void saveTrades(List<Trade> trades, File file) throws Exception {
 
         ObjectMapper mapper = new ObjectMapper();
@@ -882,7 +956,17 @@ public class SneakTradeApp {
 
         mapper.writerWithDefaultPrettyPrinter().writeValue(file, root);
     }
-    // Register a new SneakTrade user
+    /**
+     * Registers a new user account with the SneakTrade platform.
+     * Collects user information, validates uniqueness of username and email,
+     * and saves the new user to storage.
+     *
+     * @param users the list of existing users
+     * @param storageFile the file to save user data to
+     * @param userInput the scanner for user input
+     * @return the newly created user, or null if registration fails
+     * @throws Exception if file I/O or user creation fails
+     */
     public static User registerUser(List<User> users, File storageFile,
                                     Scanner userInput) throws Exception {
 
@@ -944,3 +1028,4 @@ public class SneakTradeApp {
         }
     }
 }
+
