@@ -1,20 +1,34 @@
+/**
+ * Test class for the Trade functionality.
+ * Demonstrates creating users, adding sneakers to collections,
+ * creating a trade request, accepting the trade, and verifying the exchange.
+ */
 public class TradeTest {
 
+    /**
+     * Main method that tests the trade functionality.
+     * Creates two users with sneakers, initiates a trade,
+     * accepts it, and displays the results.
+     *
+     * @param args command line arguments (not used)
+     */
     public static void main(String[] args) {
 
         // Create two users
         User user1 = new User("Tasmia");
         User user2 = new User("Thai");
 
-        // Create sneakers
-        Sneaker nike = new Nike(
+        // Create sneakers using the Sneaker class
+        Sneaker nike = new Sneaker(
+                "Nike",
                 "Air Jordan 1",
                 9.0,
                 "Chicago",
                 "Excellent"
         );
 
-        Sneaker jordan = new Jordan(
+        Sneaker jordan = new Sneaker(
+                "Jordan",
                 "Jordan 4 Retro",
                 10.0,
                 "Military Black",
@@ -39,6 +53,8 @@ public class TradeTest {
 
         // User 2 accepts the trade
         boolean successful = trade.acceptTrade(user2);
+
+        System.out.println("Trade Status: " + trade.getStatus());
 
         if (successful) {
             System.out.println("\nTrade completed successfully!");
