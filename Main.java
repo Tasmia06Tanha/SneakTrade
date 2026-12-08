@@ -1,5 +1,18 @@
+/**
+ * Main entry point for the SneakTrade application.
+ * Demonstrates sneaker object creation, StockX OAuth authentication,
+ * and API search functionality.
+ */
 public class Main {
 
+    /**
+     * Main method that runs the SneakTrade application.
+     * Creates a Puma sneaker object, initiates StockX authentication,
+     * waits for the access token, and performs a sneaker search.
+     *
+     * @param args command line arguments (not used)
+     * @throws Exception if authentication fails, times out, or API request fails
+     */
     public static void main(String[] args) throws Exception {
 
         // Create a sneaker object
