@@ -14,8 +14,21 @@ import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.Map;
 
+/**
+ * Scans images for QR codes, Data Matrix codes, and various barcode formats.
+ * Uses the ZXing library to detect and decode barcodes from image files.
+ * Supports multiple image rotations to improve detection accuracy.
+ */
 public class QRCodeScanner {
 
+    /**
+     * Main method that scans all images in the SneakerQR folder for barcodes.
+     * Writes detected barcode information to QRResults.txt.
+     * Supports QR codes, Data Matrix, UPC, and EAN formats.
+     *
+     * @param args command line arguments (not used)
+     * @throws Exception if folder reading or file writing fails
+     */
     public static void main(String[] args) throws Exception {
 
         File folder = new File("SneakerQR");
@@ -137,7 +150,14 @@ public class QRCodeScanner {
         }
     }
 
-    // Rotate an image to help ZXing recognize difficult labels.
+    /**
+     * Rotates an image by the specified angle to improve barcode detection.
+     * Supports 0, 90, 180, and 270 degree rotations.
+     *
+     * @param image the image to rotate
+     * @param angle the rotation angle in degrees (0, 90, 180, or 270)
+     * @return the rotated image
+     */
     public static BufferedImage rotateImage(
             BufferedImage image, int angle) {
 
