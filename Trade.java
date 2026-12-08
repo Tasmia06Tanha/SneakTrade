@@ -1,17 +1,37 @@
 import java.util.UUID;
 
+/**
+ * Represents a trade between two users in the SneakTrade application.
+ * Manages the exchange of sneakers between users with validation and status tracking.
+ */
 public class Trade {
 
+    /** The unique identifier for the trade */
     private final String tradeID;
+    /** The user who initiated the trade */
     private final User requestingUser;
+    /** The user receiving the trade request */
     private final User receivingUser;
 
+    /** The sneaker being offered by the requesting user */
     private final Sneaker offeredSneaker;
+    /** The sneaker being requested from the receiving user */
     private final Sneaker requestedSneaker;
 
+    /** The current status of the trade */
     private TradeStatus status;
 
-    // Constructor
+    /**
+     * Constructs a new Trade between two users.
+     * Validates that both users are different, both sneakers are owned by their respective users,
+     * and that no sneaker is owned by both users.
+     *
+     * @param requestingUser the user initiating the trade
+     * @param receivingUser the user receiving the trade request
+     * @param offeredSneaker the sneaker being offered
+     * @param requestedSneaker the sneaker being requested
+     * @throws IllegalArgumentException if users are null, same, or don't own the specified sneakers
+     */
     public Trade(User requestingUser,
                  User receivingUser,
                  Sneaker offeredSneaker,
@@ -50,7 +70,14 @@ public class Trade {
         this.status = TradeStatus.PENDING;
     }
 
-    // Accept trade
+    /**
+     * Accepts the trade and exchanges the sneakers between users.
+     * Only the receiving user can accept a pending trade.
+     * Verifies ownership again before performing the exchange.
+     *
+     * @param respondingUser the user responding to the trade
+     * @return true if the trade was accepted and sneakers exchanged, false otherwise
+     */
     public boolean acceptTrade(User respondingUser) {
 
         if (status != TradeStatus.PENDING || respondingUser != receivingUser) {
@@ -93,7 +120,13 @@ public class Trade {
         return true;
     }
 
-    // Decline trade
+    /**
+     * Declines the trade.
+     * Only the receiving user can decline a pending trade.
+     *
+     * @param respondingUser the user responding to the trade
+     * @return true if the trade was declined, false otherwise
+     */
     public boolean declineTrade(User respondingUser) {
 
         if (status != TradeStatus.PENDING || respondingUser != receivingUser) {
@@ -104,32 +137,65 @@ public class Trade {
         return true;
     }
 
-    // Getters
+    /**
+     * Returns the unique trade ID.
+     *
+     * @return the trade ID as a string
+     */
     public String getTradeID() {
         return tradeID;
     }
 
+    /**
+     * Returns the user who initiated the trade.
+     *
+     * @return the requesting user
+     */
     public User getRequestingUser() {
         return requestingUser;
     }
 
+    /**
+     * Returns the user receiving the trade request.
+     *
+     * @return the receiving user
+     */
     public User getReceivingUser() {
         return receivingUser;
     }
 
+    /**
+     * Returns the sneaker being offered in the trade.
+     *
+     * @return the offered sneaker
+     */
     public Sneaker getOfferedSneaker() {
         return offeredSneaker;
     }
 
+    /**
+     * Returns the sneaker being requested in the trade.
+     *
+     * @return the requested sneaker
+     */
     public Sneaker getRequestedSneaker() {
         return requestedSneaker;
     }
 
+    /**
+     * Returns the current status of the trade.
+     *
+     * @return the trade status
+     */
     public TradeStatus getStatus() {
         return status;
     }
 
-    // Display trade information
+    /**
+     * Returns a string representation of the trade.
+     *
+     * @return a formatted string containing trade ID, users, sneakers, and status
+     */
     @Override
     public String toString() {
         return "Trade ID: " + tradeID +
