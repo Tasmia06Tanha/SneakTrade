@@ -3,26 +3,30 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Manages a collection of sneakers for a user.
- * Provides functionality to add, remove, search, and display sneakers.
+ * Manages the collection of sneakers owned by a {@link User}.
+ *
+ * <p>This class provides controlled access to an internal list of {@link Sneaker}
+ * objects. It is used by user profiles and by {@link Trade} when validating and
+ * transferring ownership during an accepted trade.</p>
  */
 public class SneakerCollection {
 
-    /** The list of sneakers in the collection */
+    /** The sneakers currently stored in this collection. */
     private final ArrayList<Sneaker> sneakers;
 
     /**
-     * Constructs a new empty SneakerCollection.
+     * Creates an empty sneaker collection.
      */
     public SneakerCollection() {
         sneakers = new ArrayList<>();
     }
 
     /**
-     * Adds a sneaker to the collection if it is not null and not already present.
+     * Adds a sneaker to the collection when it is not already present.
      *
      * @param sneaker the sneaker to add
-     * @return true if the sneaker was added, false if it was null or already in the collection
+     * @return {@code true} if the sneaker was added, or {@code false} if the
+     *         sneaker is {@code null} or already exists in the collection
      */
     public boolean addSneaker(Sneaker sneaker) {
 
@@ -38,26 +42,28 @@ public class SneakerCollection {
      * Removes a sneaker from the collection.
      *
      * @param sneaker the sneaker to remove
-     * @return true if the sneaker was removed, false if it was not in the collection
+     * @return {@code true} if the sneaker was present and removed, otherwise
+     *         {@code false}
      */
     public boolean removeSneaker(Sneaker sneaker) {
         return sneakers.remove(sneaker);
     }
 
     /**
-     * Checks if a sneaker is in the collection.
+     * Checks whether a sneaker is present in the collection.
      *
-     * @param sneaker the sneaker to check for
-     * @return true if the sneaker is in the collection, false otherwise
+     * @param sneaker the sneaker to locate
+     * @return {@code true} if the collection contains the sneaker, otherwise
+     *         {@code false}
      */
     public boolean containsSneaker(Sneaker sneaker) {
         return sneakers.contains(sneaker);
     }
 
     /**
-     * Returns an unmodifiable copy of all sneakers in the collection.
+     * Returns an unmodifiable copy of the sneakers in this collection.
      *
-     * @return an unmodifiable list of sneakers
+     * @return a list containing the collection's sneakers
      */
     public List<Sneaker> getSneakers() {
         return Collections.unmodifiableList(
@@ -68,15 +74,17 @@ public class SneakerCollection {
     /**
      * Returns the number of sneakers in the collection.
      *
-     * @return the size of the collection
+     * @return the collection size
      */
     public int getCollectionSize() {
         return sneakers.size();
     }
 
     /**
-     * Displays all sneakers in the collection to the console.
-     * Prints a message if the collection is empty.
+     * Prints the collection's sneakers to standard output.
+     *
+     * <p>If the collection is empty, an empty-collection message is printed
+     * instead.</p>
      */
     public void displayCollection() {
 
