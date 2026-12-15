@@ -1,36 +1,45 @@
 import java.util.UUID;
 
 /**
- * Represents a trade between two users in the SneakTrade application.
- * Manages the exchange of sneakers between users with validation and status tracking.
+ * Represents a peer-to-peer sneaker trade request between two {@link User}
+ * accounts.
+ *
+ * <p>A trade pairs one sneaker offered by the requesting user with one sneaker
+ * requested from the receiving user. The trade remains {@link TradeStatus#PENDING}
+ * until the receiving user accepts or declines it. Acceptance transfers the
+ * sneakers between the users' {@link SneakerCollection} instances.</p>
  */
 public class Trade {
 
-    /** The unique identifier for the trade */
+    /** The unique identifier assigned to this trade. */
     private final String tradeID;
-    /** The user who initiated the trade */
+
+    /** The user who created and sent the trade request. */
     private final User requestingUser;
-    /** The user receiving the trade request */
+
+    /** The user who receives and responds to the trade request. */
     private final User receivingUser;
 
-    /** The sneaker being offered by the requesting user */
+    /** The sneaker offered by the requesting user. */
     private final Sneaker offeredSneaker;
-    /** The sneaker being requested from the receiving user */
+
+    /** The sneaker requested from the receiving user. */
     private final Sneaker requestedSneaker;
 
-    /** The current status of the trade */
+    /** The current lifecycle state of the trade. */
     private TradeStatus status;
 
     /**
-     * Constructs a new Trade between two users.
-     * Validates that both users are different, both sneakers are owned by their respective users,
-     * and that no sneaker is owned by both users.
+     * Creates a new pending trade request after validating the participants and
+     * sneaker ownership.
      *
-     * @param requestingUser the user initiating the trade
-     * @param receivingUser the user receiving the trade request
-     * @param offeredSneaker the sneaker being offered
-     * @param requestedSneaker the sneaker being requested
-     * @throws IllegalArgumentException if users are null, same, or don't own the specified sneakers
+     * @param requestingUser the user offering a sneaker and creating the request
+     * @param receivingUser the user being asked to provide a sneaker in return
+     * @param offeredSneaker the sneaker offered by {@code requestingUser}
+     * @param requestedSneaker the sneaker requested from {@code receivingUser}
+     * @throws IllegalArgumentException if either user or sneaker is {@code null},
+     *         if the users are the same, or if either user does not own the
+     *         corresponding sneaker
      */
     public Trade(User requestingUser,
                  User receivingUser,
@@ -57,11 +66,6 @@ public class Trade {
             throw new IllegalArgumentException("The other user does not own the requested sneaker.");
         }
 
-        if (receivingUser.getCollection().containsSneaker(offeredSneaker) ||
-                requestingUser.getCollection().containsSneaker(requestedSneaker)) {
-            throw new IllegalArgumentException("A sneaker cannot be owned by both users.");
-        }
-
         this.tradeID = UUID.randomUUID().toString();
         this.requestingUser = requestingUser;
         this.receivingUser = receivingUser;
@@ -71,12 +75,54 @@ public class Trade {
     }
 
     /**
-     * Accepts the trade and exchanges the sneakers between users.
-     * Only the receiving user can accept a pending trade.
-     * Verifies ownership again before performing the exchange.
+     * Restores a previously saved trade with its stored identifier, participants,
+     * sneakers, and status.
      *
-     * @param respondingUser the user responding to the trade
-     * @return true if the trade was accepted and sneakers exchanged, false otherwise
+     * <p>This constructor does not perform the ownership validation used when
+     * creating a new trade.</p>
+     *
+     * @param tradeID the persisted trade identifier
+     * @param requestingUser the user who created the trade request
+     * @param receivingUser the user who receives the trade request
+     * @param offeredSneaker the sneaker offered by the requesting user
+     * @param requestedSneaker the sneaker requested from the receiving user
+     * @param status the persisted {@link TradeStatus} value
+     * @throws IllegalArgumentException if any argument is {@code null}
+     */
+    public Trade(String tradeID,
+                 User requestingUser,
+                 User receivingUser,
+                 Sneaker offeredSneaker,
+                 Sneaker requestedSneaker,
+                 TradeStatus status) {
+
+        if (tradeID == null || requestingUser == null ||
+                receivingUser == null || offeredSneaker == null ||
+                requestedSneaker == null || status == null) {
+
+            throw new IllegalArgumentException("Trade information cannot be null.");
+        }
+
+        this.tradeID = tradeID;
+        this.requestingUser = requestingUser;
+        this.receivingUser = receivingUser;
+        this.offeredSneaker = offeredSneaker;
+        this.requestedSneaker = requestedSneaker;
+        this.status = status;
+    }
+
+    /**
+     * Accepts this trade on behalf of the receiving user and transfers the
+     * sneakers between both collections.
+     *
+     * <p>The trade must still be pending, {@code respondingUser} must be the
+     * receiving user, and both sneakers must still be present in their original
+     * collections. If ownership cannot be transferred, the method attempts to
+     * restore any sneaker that was already removed.</p>
+     *
+     * @param respondingUser the user responding to the trade request
+     * @return {@code true} if the trade was accepted and the sneakers were
+     *         exchanged, otherwise {@code false}
      */
     public boolean acceptTrade(User respondingUser) {
 
@@ -87,19 +133,16 @@ public class Trade {
         SneakerCollection firstCollection = requestingUser.getCollection();
         SneakerCollection secondCollection = receivingUser.getCollection();
 
-        // Check ownership again before exchanging
         if (!firstCollection.containsSneaker(offeredSneaker) ||
                 !secondCollection.containsSneaker(requestedSneaker)) {
             return false;
         }
 
-        // Remove sneakers from their original owners
         boolean firstRemoved = firstCollection.removeSneaker(offeredSneaker);
         boolean secondRemoved = secondCollection.removeSneaker(requestedSneaker);
 
         if (!firstRemoved || !secondRemoved) {
 
-            // Restore original collections if removal fails
             if (firstRemoved) {
                 firstCollection.addSneaker(offeredSneaker);
             }
@@ -111,7 +154,6 @@ public class Trade {
             return false;
         }
 
-        // Exchange sneakers
         firstCollection.addSneaker(requestedSneaker);
         secondCollection.addSneaker(offeredSneaker);
 
@@ -121,11 +163,13 @@ public class Trade {
     }
 
     /**
-     * Declines the trade.
-     * Only the receiving user can decline a pending trade.
+     * Declines this trade on behalf of the receiving user.
      *
-     * @param respondingUser the user responding to the trade
-     * @return true if the trade was declined, false otherwise
+     * <p>The trade must still be pending and {@code respondingUser} must be the
+     * receiving user. No sneakers are transferred when a trade is declined.</p>
+     *
+     * @param respondingUser the user responding to the trade request
+     * @return {@code true} if the trade was declined, otherwise {@code false}
      */
     public boolean declineTrade(User respondingUser) {
 
@@ -134,20 +178,21 @@ public class Trade {
         }
 
         status = TradeStatus.DECLINED;
+
         return true;
     }
 
     /**
-     * Returns the unique trade ID.
+     * Returns the unique identifier of this trade.
      *
-     * @return the trade ID as a string
+     * @return the trade identifier
      */
     public String getTradeID() {
         return tradeID;
     }
 
     /**
-     * Returns the user who initiated the trade.
+     * Returns the user who created this trade request.
      *
      * @return the requesting user
      */
@@ -156,7 +201,7 @@ public class Trade {
     }
 
     /**
-     * Returns the user receiving the trade request.
+     * Returns the user who receives this trade request.
      *
      * @return the receiving user
      */
@@ -165,7 +210,7 @@ public class Trade {
     }
 
     /**
-     * Returns the sneaker being offered in the trade.
+     * Returns the sneaker offered by the requesting user.
      *
      * @return the offered sneaker
      */
@@ -174,7 +219,7 @@ public class Trade {
     }
 
     /**
-     * Returns the sneaker being requested in the trade.
+     * Returns the sneaker requested from the receiving user.
      *
      * @return the requested sneaker
      */
@@ -183,7 +228,7 @@ public class Trade {
     }
 
     /**
-     * Returns the current status of the trade.
+     * Returns the current status of this trade.
      *
      * @return the trade status
      */
@@ -192,12 +237,14 @@ public class Trade {
     }
 
     /**
-     * Returns a string representation of the trade.
+     * Returns a formatted description of the trade and its participants.
      *
-     * @return a formatted string containing trade ID, users, sneakers, and status
+     * @return a multi-line string containing the trade identifier, users,
+     *         sneakers, and status
      */
     @Override
     public String toString() {
+
         return "Trade ID: " + tradeID +
                 "\nFrom: " + requestingUser.getUsername() +
                 "\nTo: " + receivingUser.getUsername() +
