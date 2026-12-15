@@ -1,4 +1,35 @@
-* making authenticated StockX catalog requests.</p>
+
+import com.sun.net.httpserver.HttpServer;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+
+import java.awt.Desktop;
+
+import java.net.InetSocketAddress;
+import java.net.URI;
+import java.net.URLDecoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.net.URLEncoder;
+
+import java.nio.charset.StandardCharsets;
+
+import java.util.Arrays;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.UUID;
+
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+/**
+ * Manages OAuth 2.0 authentication with the StockX API.
+ *
+ * <p>This class coordinates the authorization-code flow, including a temporary
+ * local callback server, browser authorization, token exchange, token refresh,
+ * and expiration checks. {@link SneakerAPI} uses the resulting access token when
+ * making authenticated StockX catalog requests.</p>
  */
 public class StockXAuthentication {
 
