@@ -10,29 +10,116 @@ import java.awt.geom.AffineTransform;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 /**
- * Scans images for QR codes, Data Matrix codes, and various barcode formats.
- * Uses the ZXing library to detect and decode barcodes from image files.
- * Supports multiple image rotations to improve detection accuracy.
+ * Scans image files for QR codes and supported barcode formats using ZXing.
+ *
+ * <p>The scanner processes JPEG and PNG images in a configured folder, attempts
+ * barcode detection at four rotations, and writes human-readable results to an
+ * output file. Detected values are returned as {@link ScannedBarcode} objects for
+ * use by the SneakTrade application.</p>
  */
 public class QRCodeScanner {
 
     /**
-     * Main method that scans all images in the SneakerQR folder for barcodes.
-     * Writes detected barcode information to QRResults.txt.
-     * Supports QR codes, Data Matrix, UPC, and EAN formats.
+     * Stores the source image name and decoded value for a scanned barcode.
+     */
+    public static class ScannedBarcode {
+
+        /** The name of the image file from which the barcode was decoded. */
+        private String imageName;
+
+        /** The decoded text contained in the barcode. */
+        private String barcodeText;
+
+        /** The ZXing format detected for the barcode. */
+        private BarcodeFormat format;
+
+        /**
+         * Creates a scanned barcode result.
+         *
+         * @param imageName the name of the source image file
+         * @param barcodeText the decoded barcode text
+         * @param format the detected {@link BarcodeFormat}
+         */
+        public ScannedBarcode(String imageName,
+                              String barcodeText,
+                              BarcodeFormat format) {
+
+            this.imageName = imageName;
+            this.barcodeText = barcodeText;
+            this.format = format;
+        }
+
+        /**
+         * Returns the name of the image file that produced this result.
+         *
+         * @return the source image name
+         */
+        public String getImageName() {
+            return imageName;
+        }
+
+        /**
+         * Returns the decoded barcode text.
+         *
+         * @return the barcode contents
+         */
+        public String getBarcodeText() {
+            return barcodeText;
+        }
+
+        /**
+         * Returns the detected barcode format.
+         *
+         * @return the {@link BarcodeFormat} reported by ZXing
+         */
+        public BarcodeFormat getFormat() {
+            return format;
+        }
+    }
+
+    /**
+     * Runs the barcode scanner against the default SneakerQR image folder.
      *
-     * @param args command line arguments (not used)
-     * @throws Exception if folder reading or file writing fails
+     * @param args command-line arguments; not used by this utility
+     * @throws Exception if scanning or result-file creation fails
      */
     public static void main(String[] args) throws Exception {
 
         File folder = new File("SneakerQR");
         File output = new File("QRResults.txt");
+
+        List<ScannedBarcode> scannedBarcodes =
+                scanFolder(folder, output);
+
+        // Inspect scannedBarcodes using the IntelliJ debugger.
+        int totalScanned = scannedBarcodes.size();
+    }
+
+    /**
+     * Scans supported images in a folder and writes decoded barcode details to an
+     * output file.
+     *
+     * <p>The method recognizes QR codes, UPC-A, EAN-13, and EAN-8 barcodes. Each
+     * image is checked at rotations of 0, 90, 180, and 270 degrees until a barcode
+     * is detected.</p>
+     *
+     * @param folder the directory containing JPEG, JPG, or PNG images to scan
+     * @param output the file to which human-readable scan results are written
+     * @return a list of all successfully decoded {@link ScannedBarcode} results
+     * @throws IOException if the image folder cannot be listed, an image cannot
+     *         be read, or the output file cannot be written
+     */
+    public static List<ScannedBarcode> scanFolder(
+            File folder, File output) throws IOException {
+
+        List<ScannedBarcode> scannedBarcodes = new ArrayList<>();
 
         File[] images = folder.listFiles((dir, name) ->
                 name.toLowerCase().endsWith(".jpeg") ||
@@ -51,9 +138,7 @@ public class QRCodeScanner {
                 DecodeHintType.POSSIBLE_FORMATS,
                 Arrays.asList(
                         BarcodeFormat.QR_CODE,
-                        BarcodeFormat.DATA_MATRIX,
                         BarcodeFormat.UPC_A,
-                        BarcodeFormat.UPC_E,
                         BarcodeFormat.EAN_13,
                         BarcodeFormat.EAN_8
                 )
@@ -95,14 +180,46 @@ public class QRCodeScanner {
                     GenericMultipleBarcodeReader multipleReader =
                             new GenericMultipleBarcodeReader(reader);
 
-                    try {
+                    Result[] results = null;
 
-                        Result[] results =
-                                multipleReader.decodeMultiple(bitmap, hints);
+                    // Attempt to detect multiple barcodes.
+                    try {
+                        results = multipleReader.decodeMultiple(bitmap, hints);
+                    } catch (NotFoundException e) {
+                        // Multiple barcode detection failed.
+                    }
+
+                    // If multiple detection fails, try a single barcode.
+                    if (results == null || results.length == 0) {
+
+                        try {
+
+                            reader.reset();
+
+                            Result singleResult = reader.decode(bitmap, hints);
+
+                            results = new Result[]{singleResult};
+
+                        } catch (NotFoundException e) {
+                            // Single barcode detection failed.
+                        }
+                    }
+
+                    // Process detected barcode results.
+                    if (results != null) {
 
                         for (Result result : results) {
 
-                            String qrText = result.getText();
+                            String barcodeText = result.getText();
+
+                            ScannedBarcode scannedBarcode =
+                                    new ScannedBarcode(
+                                            image.getName(),
+                                            barcodeText,
+                                            result.getBarcodeFormat()
+                                    );
+
+                            scannedBarcodes.add(scannedBarcode);
 
                             writer.write("Barcode " + (count + 1) + "\n");
 
@@ -111,32 +228,23 @@ public class QRCodeScanner {
                                             result.getBarcodeFormat() + "\n"
                             );
 
-                            if (qrText.startsWith("http://") ||
-                                    qrText.startsWith("https://")) {
-
-                                writer.write("Type: Website URL\n");
-                                writer.write("Website: " + qrText + "\n");
-
-                            } else {
-
-                                writer.write("Type: Text Information\n");
-                                writer.write("Information: " + qrText + "\n");
-                            }
+                            writer.write(
+                                    "Information: " +
+                                            barcodeText + "\n"
+                            );
 
                             count++;
                         }
+                    }
 
-                        if (count > 0) {
-                            break;
-                        }
-
-                    } catch (NotFoundException e) {
-                        // Try the next image rotation.
+                    // Stop rotating if barcodes were detected.
+                    if (count > 0) {
+                        break;
                     }
                 }
 
                 if (count == 0) {
-                    writer.write("No QR codes or Data Matrix codes detected.\n");
+                    writer.write("No supported barcode detected.\n");
                 }
 
                 writer.write("Total Codes: " + count + "\n");
@@ -145,18 +253,20 @@ public class QRCodeScanner {
                 totalCodes += count;
             }
 
-            // Inspect using IntelliJ debugger.
+            // Inspect using the debugger.
             int totalImages = images.length;
         }
+
+        return scannedBarcodes;
     }
 
     /**
-     * Rotates an image by the specified angle to improve barcode detection.
-     * Supports 0, 90, 180, and 270 degree rotations.
+     * Rotates an image to assist barcode recognition at different orientations.
      *
-     * @param image the image to rotate
-     * @param angle the rotation angle in degrees (0, 90, 180, or 270)
-     * @return the rotated image
+     * @param image the source image to rotate
+     * @param angle the rotation angle in degrees; supported values are 0, 90,
+     *        180, and 270
+     * @return the rotated image, or the original image when {@code angle} is 0
      */
     public static BufferedImage rotateImage(
             BufferedImage image, int angle) {
