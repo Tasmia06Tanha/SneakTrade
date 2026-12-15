@@ -1,29 +1,36 @@
 /**
- * Represents a sneaker with brand, model, size, colorway, and condition information.
- * This is the base class for all brand-specific sneaker subclasses.
+ * Represents a sneaker owned by a SneakTrade user.
+ *
+ * <p>A sneaker contains descriptive catalog information together with user-provided
+ * sizing and condition details. Instances are stored in {@link SneakerCollection}
+ * objects and referenced by {@link Trade} requests.</p>
  */
 public class Sneaker {
 
-    /** The brand of the sneaker */
+    /** The sneaker brand or manufacturer. */
     protected String brand;
-    /** The model name of the sneaker */
-    protected  String model;
-    /** The size of the sneaker */
+
+    /** The sneaker model or product name. */
+    protected String model;
+
+    /** The sneaker size selected by the owner. */
     protected double size;
-    /** The colorway of the sneaker */
+
+    /** The sneaker colorway, or {@code null} when unavailable. */
     protected String colorway;
-    /** The condition of the sneaker */
+
+    /** The user-described condition of the sneaker. */
     protected String condition;
 
 
     /**
-     * Constructs a new Sneaker with the specified attributes.
+     * Creates a sneaker with the supplied descriptive and ownership details.
      *
-     * @param brand the brand of the sneaker
-     * @param model the model name of the sneaker
-     * @param size the size of the sneaker
-     * @param colorway the colorway of the sneaker
-     * @param condition the condition of the sneaker
+     * @param brand the sneaker brand or manufacturer
+     * @param model the sneaker model or product name
+     * @param size the sneaker size
+     * @param colorway the sneaker colorway, or {@code null} when unavailable
+     * @param condition the user-described condition of the sneaker
      */
     public Sneaker(String brand, String model, double size,
                    String colorway, String condition){
@@ -38,10 +45,12 @@ public class Sneaker {
 
 
     /**
-     * Returns a string representation of the sneaker.
+     * Returns a formatted description of the sneaker's stored attributes.
      *
-     * @return a formatted string containing the sneaker's brand, model, size, colorway, and condition
+     * @return a multi-line string containing the brand, model, size, colorway,
+     *         and condition
      */
+    @Override
     public String toString() {
         return "Brand: " + brand +
                 "\nModel: " + model +
@@ -50,6 +59,8 @@ public class Sneaker {
                 "\nCondition: " + condition;
     }
 }
+
+
 
 
 
