@@ -1,27 +1,25 @@
-import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Scanner;
-
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-
 /**
- * Main application class for the SneakTrade sneaker trading platform.
- * Provides a console-based interface for user registration, sneaker collection management,
- * barcode scanning, StockX integration, and trade requests between users.
+ * Provides the console-driven SneakTrade application workflow.
+ *
+ * <p>This class coordinates StockX authentication, user registration and login,
+ * sneaker collection management, barcode-assisted catalog lookup, trade request
+ * creation, trade responses, and JSON persistence for users and trades. It
+ * delegates domain operations to {@link User}, {@link SneakerCollection},
+ * {@link Trade}, {@link SneakerAPI}, {@link QRCodeScanner}, and
+ * {@link StockXAuthentication}.</p>
  */
 public class SneakTradeApp {
 
     /**
-     * Main entry point for the SneakTrade application.
-     * Handles authentication, user registration/login, sneaker collection management,
- * trade requests, and data persistence.
+     * Starts the SneakTrade console application.
      *
-     * @param args command line arguments (not used)
-     * @throws Exception if authentication, file I/O, or API operations fail
+     * <p>The method authenticates with StockX, loads persisted users and trades,
+     * registers or logs in a user, and runs the main menu for collection and
+     * trade operations until the user exits.</p>
+     *
+     * @param args command-line arguments; not used by the application
+     * @throws Exception if StockX authentication, API access, input processing,
+     *         or JSON persistence fails
      */
     public static void main(String[] args) throws Exception {
 
@@ -358,15 +356,19 @@ public class SneakTradeApp {
     }
 
     /**
-     * Creates a new trade request between the current user and another user.
-     * Allows selection of a user to trade with, a sneaker to offer, and a sneaker to request.
+     * Interactively creates and saves a new trade request for the current user.
      *
-     * @param currentUser the user initiating the trade
-     * @param users the list of all registered users
-     * @param trades the list of all trade requests
-     * @param tradesFile the file to save trade data to
-     * @param userInput the scanner for user input
-     * @throws Exception if trade creation or file operations fail
+     * <p>The method prompts for a receiving user, an offered sneaker, and a
+     * requested sneaker, then creates a {@link Trade} and persists the updated
+     * trade list. Invalid selections and trade validation failures are reported
+     * to the user without terminating the application.</p>
+     *
+     * @param currentUser the logged-in user creating the trade request
+     * @param users all loaded user accounts
+     * @param trades the session's trade request list
+     * @param tradesFile the JSON file used to persist trade requests
+     * @param userInput the scanner used to read console selections
+     * @throws Exception if the updated trade list cannot be saved
      */
     public static void createTradeRequest(
             User currentUser,
@@ -494,16 +496,19 @@ public class SneakTradeApp {
     }
 
     /**
-     * Displays trade requests involving the current user and allows accepting or declining.
-     * Shows all trades and allows response to pending incoming requests.
+     * Displays trades involving the current user and allows responses to pending
+     * incoming requests.
      *
-     * @param currentUser the user viewing trade requests
-     * @param trades the list of all trade requests
-     * @param users the list of all registered users
-     * @param storageFile the file to save user data to
-     * @param tradesFile the file to save trade data to
-     * @param userInput the scanner for user input
-     * @throws Exception if trade operations or file operations fail
+     * <p>Accepted trades update both users' sneaker collections and are saved
+     * with the user data. Declined trades are saved with the trade data.</p>
+     *
+     * @param currentUser the logged-in user viewing trade requests
+     * @param trades the session's trade request list
+     * @param users all loaded user accounts
+     * @param storageFile the JSON file used to persist user collections
+     * @param tradesFile the JSON file used to persist trade requests
+     * @param userInput the scanner used to read console selections
+     * @throws Exception if user or trade data cannot be saved
      */
     public static void viewTradeRequests(
             User currentUser,
@@ -620,11 +625,11 @@ public class SneakTradeApp {
     }
 
     /**
-     * Finds a user by their username (case-insensitive).
+     * Finds a user account by username without regard to letter case.
      *
-     * @param users the list of users to search
-     * @param username the username to search for
-     * @return the matching user, or null if not found
+     * @param users the user accounts to search
+     * @param username the username to locate
+     * @return the matching {@link User}, or {@code null} when no account matches
      */
     public static User findUser(List<User> users, String username) {
 
@@ -640,11 +645,12 @@ public class SneakTradeApp {
 
 
     /**
-     * Saves all users, their account information, and sneaker collections to a JSON file.
+     * Saves user accounts, profile information, credential data, and sneaker
+     * collections to a JSON file.
      *
-     * @param users the list of users to save
-     * @param file the file to save data to
-     * @throws Exception if file I/O or JSON serialization fails
+     * @param users the user accounts to persist
+     * @param file the destination JSON file
+     * @throws Exception if the JSON document cannot be created or written
      */
     public static void saveUsers(List<User> users, File file) throws Exception {
 
@@ -692,12 +698,16 @@ public class SneakTradeApp {
     }
 
     /**
-     * Loads users, their account information, and sneaker collections from a JSON file.
-     * Returns an empty list if the file does not exist.
+     * Loads user accounts, profile information, credential data, and sneaker
+     * collections from a JSON file.
      *
-     * @param file the file to load data from
-     * @return the list of loaded users
-     * @throws Exception if file I/O or JSON deserialization fails
+     * <p>Accounts without saved registration data are restored through the legacy
+     * username-only constructor.</p>
+     *
+     * @param file the JSON file containing saved user data
+     * @return the loaded user accounts, or an empty list when the file does not
+     *         exist
+     * @throws Exception if the file cannot be read or parsed as JSON
      */
     public static List<User> loadUsers(File file) throws Exception {
 
@@ -777,13 +787,18 @@ public class SneakTradeApp {
     }
 
     /**
-     * Loads trade requests from a JSON file and reconstructs them with current user references.
-     * Returns an empty list if the file does not exist.
+     * Loads previously saved trade requests and resolves their users and sneakers.
      *
-     * @param file the file to load trade data from
-     * @param users the list of current users to reference
-     * @return the list of loaded trades
-     * @throws Exception if file I/O or JSON deserialization fails
+     * <p>Trades are skipped when either user cannot be found or when either
+     * sneaker cannot be located in the appropriate collection. For accepted
+     * trades, sneaker ownership is resolved from the post-trade collections.</p>
+     *
+     * @param file the JSON file containing saved trade data
+     * @param users the loaded user accounts used to resolve trade participants
+     * @return the restored trade requests, or an empty list when the file does
+     *         not exist
+     * @throws Exception if the file cannot be read or parsed as JSON, or if a
+     *         stored trade status is invalid
      */
     public static List<Trade> loadTrades(File file, List<User> users) throws Exception {
 
@@ -859,12 +874,12 @@ public class SneakTradeApp {
 
 
     /**
-     * Finds a sneaker in a collection matching the JSON node data.
-     * Compares brand, model, size, colorway, and condition.
+     * Finds a sneaker in a collection using its saved JSON attributes.
      *
      * @param collection the collection to search
-     * @param sneakerNode the JSON node containing sneaker data
-     * @return the matching sneaker, or null if not found
+     * @param sneakerNode the JSON node containing sneaker attributes
+     * @return the matching {@link Sneaker}, or {@code null} when no sneaker
+     *         matches all saved attributes
      */
     private static Sneaker findSneaker(
             SneakerCollection collection,
@@ -897,11 +912,12 @@ public class SneakTradeApp {
         return null;
     }
     /**
-     * Saves all trade requests to a JSON file.
+     * Saves trade requests, participants, statuses, and sneaker details to a
+     * JSON file.
      *
-     * @param trades the list of trades to save
-     * @param file the file to save data to
-     * @throws Exception if file I/O or JSON serialization fails
+     * @param trades the trade requests to persist
+     * @param file the destination JSON file
+     * @throws Exception if the JSON document cannot be created or written
      */
     public static void saveTrades(List<Trade> trades, File file) throws Exception {
 
@@ -957,15 +973,19 @@ public class SneakTradeApp {
         mapper.writerWithDefaultPrettyPrinter().writeValue(file, root);
     }
     /**
-     * Registers a new user account with the SneakTrade platform.
-     * Collects user information, validates uniqueness of username and email,
-     * and saves the new user to storage.
+     * Interactively registers a new user account and saves it to JSON storage.
      *
-     * @param users the list of existing users
-     * @param storageFile the file to save user data to
-     * @param userInput the scanner for user input
-     * @return the newly created user, or null if registration fails
-     * @throws Exception if file I/O or user creation fails
+     * <p>The method prompts for profile and credential information, rejects
+     * duplicate usernames or email addresses, creates a {@link User}, persists
+     * the updated user list, and returns the new account. Registration failures
+     * caused by invalid account data are reported to the user.</p>
+     *
+     * @param users the existing user accounts
+     * @param storageFile the JSON file used to persist user accounts
+     * @param userInput the scanner used to read registration input
+     * @return the newly created {@link User}, or {@code null} when registration
+     *         fails
+     * @throws Exception if the updated user list cannot be saved
      */
     public static User registerUser(List<User> users, File storageFile,
                                     Scanner userInput) throws Exception {
@@ -1029,3 +1049,6 @@ public class SneakTradeApp {
     }
 }
 
+        
+           
+      
