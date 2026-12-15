@@ -1,0 +1,179 @@
+/**
+ * Represents a sneaker product returned by the StockX catalog search API.
+ *
+ * <p>Instances of this class store product metadata used by {@link SneakerAPI}
+ * when converting an API response into application data.</p>
+ */
+public class StockXProduct {
+
+    /** The StockX product identifier. */
+    private String productId;
+
+    /** The product brand or manufacturer. */
+    private String brand;
+
+    /** The manufacturer or StockX style identifier. */
+    private String styleId;
+
+    /** The product title or name. */
+    private String title;
+
+    /** The product colorway. */
+    private String colorway;
+
+    /** The intended product gender or audience. */
+    private String gender;
+
+    /** The product release date as returned by the API. */
+    private String releaseDate;
+
+    /** The product retail price. */
+    private double retailPrice;
+
+    // Getters and setters
+
+    /**
+     * Returns the StockX product identifier.
+     *
+     * @return the product identifier
+     */
+    public String getProductId() {
+        return productId;
+    }
+
+    /**
+     * Sets the StockX product identifier.
+     *
+     * @param productId the product identifier to store
+     */
+    public void setProductId(String productId) {
+        this.productId = productId;
+    }
+
+    /**
+     * Returns the product brand or manufacturer.
+     *
+     * @return the brand
+     */
+    public String getBrand() {
+        return brand;
+    }
+
+    /**
+     * Sets the product brand or manufacturer.
+     *
+     * @param brand the brand to store
+     */
+    public void setBrand(String brand) {
+        this.brand = brand;
+    }
+
+    /**
+     * Returns the manufacturer or StockX style identifier.
+     *
+     * @return the style identifier
+     */
+    public String getStyleId() {
+        return styleId;
+    }
+
+    /**
+     * Sets the manufacturer or StockX style identifier.
+     *
+     * @param styleId the style identifier to store
+     */
+    public void setStyleId(String styleId) {
+        this.styleId = styleId;
+    }
+
+    /**
+     * Returns the product title or name.
+     *
+     * @return the product title
+     */
+    public String getTitle() {
+        return title;
+    }
+
+    /**
+     * Sets the product title or name.
+     *
+     * @param title the product title to store
+     */
+    public void setTitle(String title) {
+        this.title = title;
+    }
+
+    /**
+     * Returns the product colorway.
+     *
+     * @return the colorway
+     */
+    public String getColorway() {
+        return colorway;
+    }
+
+    /**
+     * Sets the product colorway.
+     *
+     * @param colorway the colorway to store
+     */
+    public void setColorway(String colorway) {
+        this.colorway = colorway;
+    }
+
+    /**
+     * Returns the intended product gender or audience.
+     *
+     * @return the gender value
+     */
+    public String getGender() {
+        return gender;
+    }
+
+    /**
+     * Sets the intended product gender or audience.
+     *
+     * @param gender the gender value to store
+     */
+    public void setGender(String gender) {
+        this.gender = gender;
+    }
+
+    /**
+     * Returns the product release date as returned by the API.
+     *
+     * @return the release date
+     */
+    public String getReleaseDate() {
+        return releaseDate;
+    }
+
+    /**
+     * Sets the product release date.
+     *
+     * @param releaseDate the release date to store
+     */
+    public void setReleaseDate(String releaseDate) {
+        this.releaseDate = releaseDate;
+    }
+
+    /**
+     * Returns the product retail price.
+     *
+     * @return the retail price
+     */
+    public double getRetailPrice() {
+        return retailPrice;
+    }
+
+    /**
+     * Sets the product retail price.
+     *
+     * @param retailPrice the retail price to store
+     */
+    public void setRetailPrice(double retailPrice) {
+        this.retailPrice = retailPrice;
+    }
+}
+
